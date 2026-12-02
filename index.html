@@ -636,6 +636,13 @@
             <i data-lucide="arrow-left" style="width:18px;height:18px;"></i>
           </button>
         </form>
+
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);text-align:center;">
+          <a href="index2.html" style="display:inline-flex;align-items:center;gap:7px;font-size:0.86rem;font-weight:800;color:var(--brand);padding:8px 14px;border-radius:10px;background:var(--brand-soft);border:1px solid var(--brand-border);">
+            <i data-lucide="briefcase" style="width:16px;height:16px;"></i>
+            <span>عايز تنضم لفريق العمل؟ قدّم الآن</span>
+          </a>
+        </div>
       </div>
     </div>
   </section>
@@ -747,7 +754,15 @@
       BATCHES: "crm_batches",
       ACTIVITY: "crm_activity",
       SETTINGS: "crm_settings",
-      ALERTS: "crm_alerts"
+      ALERTS: "crm_alerts",
+      APPLICANTS: "crm_applicants"
+    };
+
+    const APPLICANT_STATUS_META = {
+      new:       { label: "طلب جديد",    badge: "badge-pending",   color: "#d97706", icon: "sparkles" },
+      contacted: { label: "تم التواصل",  badge: "badge-contacted", color: "#0284c7", icon: "message-circle" },
+      accepted:  { label: "مقبول",       badge: "badge-joined",    color: "#059669", icon: "check-circle-2" },
+      rejected:  { label: "مرفوض",       badge: "badge-refused",   color: "#e11d48", icon: "x-circle" }
     };
 
     const DEFAULT_SUPER_ADMIN = {
@@ -800,6 +815,7 @@
       batches: [],
       activity: [],
       alerts: [],
+      applicants: [],
       unsubs: [],
       timers: [],
       recentConfirmTimes: [],
@@ -817,7 +833,9 @@
         numbersBatch: "all",
         completedStatus: "all",
         completedPromoter: "all",
-        completedSearch: ""
+        completedSearch: "",
+        applicantsStatus: "all",
+        applicantsSearch: ""
       },
       selectedNumberIds: new Set(),
       distMode: "equal",
@@ -1474,6 +1492,13 @@
         renderSidebar();
         if (state.currentTab === "overview") renderAdminTab();
       }));
+
+      state.unsubs.push(onSnapshot(collection(db, COLS.APPLICANTS), snap => {
+        state.applicants = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        renderSidebar();
+        if (state.currentTab === "applicants") renderAdminTab();
+      }));
     }
 
     function subscribePromoterData(promoterId) {
@@ -1490,6 +1515,8 @@
       const unassignedCount = state.numbers.filter(n => !n.assignedTo).length;
       const completedCount = state.numbers.filter(n => COMPLETED_STATUSES.includes(n.status)).length;
       const promotersCount = state.users.filter(u => u.role === "promoter").length;
+      const newApplicantsCount = state.applicants.filter(a => (a.status || "new") === "new").length;
+      const totalApplicantsCount = state.applicants.length;
       const unresolvedAlerts = state.alerts.filter(a => !a.resolved).length + getQualityControlAnomalies().length;
       const items = [
         { id: "overview", label: "نظرة عامة", icon: "layout-dashboard", badge: unresolvedAlerts > 0 ? unresolvedAlerts : null, show: true }
@@ -1503,6 +1530,13 @@
       if (hasPerm("viewCompleted")) {
         items.push({ id: "completed", label: "الأرقام المكتملة", icon: "check-square", badge: completedCount || null, show: true });
       }
+      items.push({
+        id: "applicants",
+        label: "الناس اللي طالبة تشتغل",
+        icon: "briefcase",
+        badge: newApplicantsCount > 0 ? newApplicantsCount : (totalApplicantsCount || null),
+        show: true
+      });
       if (isSuperAdmin()) {
         items.push({ id: "admins", label: "الأدمن والصلاحيات", icon: "shield", show: true });
         items.push({ id: "settings", label: "إعدادات النظام", icon: "settings", show: true });
@@ -1544,8 +1578,9 @@
         case "overview":  renderOverviewTab(container); break;
         case "numbers":   renderNumbersTab(container); break;
         case "promoters": renderPromotersTab(container); break;
-        case "completed": renderCompletedTab(container); break;
-        case "admins":    renderAdminsTab(container); break;
+        case "completed":  renderCompletedTab(container); break;
+        case "applicants": renderApplicantsTab(container); break;
+        case "admins":     renderAdminsTab(container); break;
         case "settings":  renderSettingsTab(container); break;
         default:          renderOverviewTab(container);
       }
@@ -2314,6 +2349,365 @@
       });
     }
 
+    // ==================== TAB: APPLICANTS (الناس اللي طالبة تشتغل) ====================
+    function getApplicantStatusBadgeHTML(statusKey) {
+      const m = APPLICANT_STATUS_META[statusKey] || APPLICANT_STATUS_META.new;
+      return `<span class="badge ${m.badge}"><i data-lucide="${m.icon}" style="width:13px;height:13px;"></i>${m.label}</span>`;
+    }
+
+    function getApplicantAvailabilityLabel(a) {
+      if (a.availabilityText) return a.availabilityText;
+      if (a.availableFrom && a.availableTo) return `من ${formatTime12h(a.availableFrom)} إلى ${formatTime12h(a.availableTo)}`;
+      return "—";
+    }
+
+    function renderApplicantsTab(container) {
+      const all = state.applicants || [];
+      const countNew = all.filter(a => (a.status || "new") === "new").length;
+      const countContacted = all.filter(a => a.status === "contacted").length;
+      const countAccepted = all.filter(a => a.status === "accepted").length;
+      const countRejected = all.filter(a => a.status === "rejected").length;
+
+      const q = (state.filters.applicantsSearch || "").trim().toLowerCase();
+      const stFilter = state.filters.applicantsStatus || "all";
+
+      const filtered = all.filter(a => {
+        const st = a.status || "new";
+        if (stFilter !== "all" && st !== stFilter) return false;
+        if (q) {
+          const hay = `${a.fullName || ""} ${a.phone || ""} ${a.note || ""} ${a.adminNote || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const applyUrl = new URL("index2.html", window.location.href).href;
+
+      container.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+          <div style="font-size:0.9rem;color:var(--text-secondary);font-weight:600;">
+            طلبات التقديم الواردة لحظياً من بوابة التوظيف — اضغط على أي متقدم لعرض كل بياناته والتواصل معه
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-outline" id="btn-copy-apply-link">
+              <i data-lucide="copy" style="width:15px;height:15px;"></i>
+              <span>نسخ رابط التقديم</span>
+            </button>
+            <a href="index2.html" target="_blank" rel="noopener" class="btn btn-sm btn-primary">
+              <i data-lucide="external-link" style="width:15px;height:15px;"></i>
+              <span>فتح صفحة التقديم</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom:20px;">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">إجمالي المتقدمين</span>
+              <div class="kpi-icon" style="background:var(--brand-soft);color:var(--brand);"><i data-lucide="briefcase" style="width:20px;height:20px;"></i></div>
+            </div>
+            <div class="kpi-value">${all.length}</div>
+            <div class="kpi-sub">كل الطلبات المسجلة</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">طلبات جديدة</span>
+              <div class="kpi-icon" style="background:var(--amber-soft);color:var(--amber);"><i data-lucide="sparkles" style="width:20px;height:20px;"></i></div>
+            </div>
+            <div class="kpi-value">${countNew}</div>
+            <div class="kpi-sub">بانتظار المراجعة</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">تم التواصل</span>
+              <div class="kpi-icon" style="background:var(--sky-soft);color:var(--sky);"><i data-lucide="message-circle" style="width:20px;height:20px;"></i></div>
+            </div>
+            <div class="kpi-value">${countContacted}</div>
+            <div class="kpi-sub">جاري المتابعة عبر واتساب</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">مقبول للعمل</span>
+              <div class="kpi-icon" style="background:var(--emerald-soft);color:var(--emerald);"><i data-lucide="check-circle-2" style="width:20px;height:20px;"></i></div>
+            </div>
+            <div class="kpi-value">${countAccepted}</div>
+            <div class="kpi-sub">${countRejected > 0 ? `مرفوض: ${countRejected}` : "جاهزين للانضمام"}</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header" style="flex-wrap:wrap;gap:12px;">
+            <div class="seg-tabs">
+              <button type="button" class="seg-tab app-status-filter ${stFilter === "all" ? "active" : ""}" data-status="all">الكل (${all.length})</button>
+              <button type="button" class="seg-tab app-status-filter ${stFilter === "new" ? "active" : ""}" data-status="new">جديد (${countNew})</button>
+              <button type="button" class="seg-tab app-status-filter ${stFilter === "contacted" ? "active" : ""}" data-status="contacted">تم التواصل (${countContacted})</button>
+              <button type="button" class="seg-tab app-status-filter ${stFilter === "accepted" ? "active" : ""}" data-status="accepted">مقبول (${countAccepted})</button>
+              <button type="button" class="seg-tab app-status-filter ${stFilter === "rejected" ? "active" : ""}" data-status="rejected">مرفوض (${countRejected})</button>
+            </div>
+            <div class="input-wrap" style="min-width:240px;flex:1;max-width:340px;">
+              <i data-lucide="search" class="input-icon" style="width:16px;height:16px;"></i>
+              <input type="text" id="applicants-search-input" class="form-input has-icon" style="padding-top:8px;padding-bottom:8px;font-size:0.86rem;" placeholder="ابحث بالاسم أو رقم الموبايل..." value="${esc(state.filters.applicantsSearch || "")}" />
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            ${filtered.length === 0 ? `
+              <div class="empty-state" style="padding:48px 20px;">
+                <i data-lucide="inbox" style="width:42px;height:42px;color:var(--text-muted);margin-bottom:10px;"></i>
+                <h4 style="margin-bottom:6px;">لا توجد طلبات تقديم حالياً</h4>
+                <p style="color:var(--text-muted);font-size:0.86rem;">شارك رابط صفحة التقديم (index2.html) وأي شخص هيقدم هتظهر بياناته هنا فوراً.</p>
+              </div>
+            ` : `
+              <table>
+                <thead>
+                  <tr>
+                    <th>المتقدم</th>
+                    <th>رقم الواتساب</th>
+                    <th>السن</th>
+                    <th>الوقت المتاح يومياً</th>
+                    <th>الحالة</th>
+                    <th>تاريخ التقديم</th>
+                    <th style="text-align:center;">عرض</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filtered.map(a => `
+                    <tr class="applicant-row" data-id="${a.id}" style="cursor:pointer;">
+                      <td>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                          <div class="user-avatar" style="width:34px;height:34px;font-size:0.88rem;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:#fff;flex-shrink:0;">${esc((a.fullName || "؟").trim()[0])}</div>
+                          <div>
+                            <div style="font-weight:800;color:var(--text-primary);">${esc(a.fullName)}</div>
+                            ${a.note ? `<div style="font-size:0.75rem;color:var(--text-muted);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(a.note)}</div>` : ""}
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span class="phone-cell" dir="ltr" style="font-weight:800;">${esc(a.phone)}</span>
+                        <span style="display:inline-flex;align-items:center;gap:3px;font-size:0.72rem;font-weight:800;color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;padding:1px 7px;border-radius:99px;margin-right:6px;">واتساب</span>
+                      </td>
+                      <td><strong>${esc(a.age)}</strong> سنة</td>
+                      <td>
+                        <div style="font-weight:700;font-size:0.84rem;color:var(--text-primary);">${esc(getApplicantAvailabilityLabel(a))}</div>
+                        ${a.durationText ? `<div style="font-size:0.74rem;color:var(--text-muted);">${esc(a.durationText)}</div>` : ""}
+                      </td>
+                      <td>${getApplicantStatusBadgeHTML(a.status || "new")}</td>
+                      <td style="font-size:0.82rem;color:var(--text-secondary);">${formatDateTime(a.createdAt)}</td>
+                      <td style="text-align:center;">
+                        <button type="button" class="btn btn-sm btn-soft-brand view-applicant-btn" data-id="${a.id}">
+                          <i data-lucide="eye" style="width:14px;height:14px;"></i>
+                          <span>التفاصيل</span>
+                        </button>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            `}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btn-copy-apply-link")?.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(applyUrl);
+          toast("تم نسخ رابط صفحة التقديم بنجاح", "success");
+        } catch (e) {
+          toast("رابط التقديم: " + applyUrl, "info");
+        }
+      });
+
+      container.querySelectorAll(".app-status-filter").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.filters.applicantsStatus = btn.dataset.status;
+          renderApplicantsTab(container);
+          lucide.createIcons({ nodes: [container] });
+        });
+      });
+
+      const searchInput = document.getElementById("applicants-search-input");
+      if (searchInput) {
+        searchInput.addEventListener("input", () => {
+          state.filters.applicantsSearch = searchInput.value;
+          const pos = searchInput.selectionStart;
+          renderApplicantsTab(container);
+          lucide.createIcons({ nodes: [container] });
+          const nextInput = document.getElementById("applicants-search-input");
+          if (nextInput) {
+            nextInput.focus();
+            try { nextInput.setSelectionRange(pos, pos); } catch (e) {}
+          }
+        });
+      }
+
+      container.querySelectorAll(".applicant-row").forEach(row => {
+        row.addEventListener("click", () => openApplicantDetailModal(row.dataset.id));
+      });
+      container.querySelectorAll(".view-applicant-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openApplicantDetailModal(btn.dataset.id);
+        });
+      });
+    }
+
+    function openApplicantDetailModal(applicantId) {
+      const appObj = state.applicants.find(a => a.id === applicantId);
+      if (!appObj) return;
+
+      const waNum = formatWhatsAppNumber(appObj.phone);
+      const company = state.settings.companyName || "شركة الفارس";
+      const waGreeting = encodeURIComponent(`أهلاً ${appObj.fullName}، معك إدارة ${company} بخصوص طلب التقديم للعمل معنا.`);
+      const waHref = `https://wa.me/${waNum}?text=${waGreeting}`;
+      const canAddPromoter = hasPerm("addPromoter");
+
+      const root = showModal(`
+        <div class="modal-header">
+          <h3 style="display:flex;align-items:center;gap:9px;">
+            <i data-lucide="user-check" style="width:20px;height:20px;color:var(--brand);"></i>
+            <span>بيانات المتقدم للعمل</span>
+          </h3>
+          <button class="btn-icon btn-ghost" data-close-modal><i data-lucide="x" style="width:19px;height:19px;"></i></button>
+        </div>
+        <div class="modal-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px;background:linear-gradient(135deg,#f8fafc,#eff6ff);border:1px solid var(--brand-border);border-radius:14px;margin-bottom:18px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="user-avatar" style="width:48px;height:48px;font-size:1.25rem;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:#fff;">${esc((appObj.fullName || "؟").trim()[0])}</div>
+              <div>
+                <div style="font-size:1.12rem;font-weight:900;color:var(--text-primary);">${esc(appObj.fullName)}</div>
+                <div style="font-size:0.82rem;color:var(--text-secondary);font-weight:700;">تاريخ التقديم: ${formatDateTime(appObj.createdAt)}</div>
+              </div>
+            </div>
+            ${getApplicantStatusBadgeHTML(appObj.status || "new")}
+          </div>
+
+          <div class="grid-2-eq" style="gap:12px;margin-bottom:16px;">
+            <div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:13px;">
+              <div style="font-size:0.76rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;">رقم الموبايل (واتساب)</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span class="phone-cell" dir="ltr" style="font-size:1.05rem;font-weight:900;">${esc(appObj.phone)}</span>
+                <button type="button" class="btn btn-sm btn-outline" id="app-copy-phone" style="padding:4px 9px;font-size:0.75rem;">نسخ</button>
+              </div>
+            </div>
+            <div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:13px;">
+              <div style="font-size:0.76rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;">السن</div>
+              <div style="font-size:1.05rem;font-weight:900;color:var(--text-primary);">${esc(appObj.age)} سنة</div>
+            </div>
+          </div>
+
+          <div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px;">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;display:flex;align-items:center;gap:6px;">
+              <i data-lucide="clock" style="width:14px;height:14px;color:var(--brand);"></i>
+              <span>الوقت المتاح فيه يومياً</span>
+            </div>
+            <div style="font-size:1rem;font-weight:800;color:var(--text-primary);">${esc(getApplicantAvailabilityLabel(appObj))}</div>
+            ${appObj.durationText ? `<div style="font-size:0.82rem;color:var(--brand);font-weight:700;margin-top:2px;">${esc(appObj.durationText)}</div>` : ""}
+          </div>
+
+          ${appObj.note ? `
+            <div style="background:#fffbeb;border:1px solid var(--amber-border);border-radius:12px;padding:13px;margin-bottom:16px;">
+              <div style="font-size:0.78rem;font-weight:800;color:var(--amber);margin-bottom:4px;">ملاحظات المتقدم:</div>
+              <div style="font-size:0.88rem;color:var(--text-primary);white-space:pre-wrap;">${esc(appObj.note)}</div>
+            </div>
+          ` : ""}
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+            <a href="${waHref}" target="_blank" rel="noopener" class="btn btn-primary" style="flex:1;background:#16a34a;border-color:#16a34a;">
+              <i data-lucide="message-circle" style="width:17px;height:17px;"></i>
+              <span>تواصل واتساب</span>
+            </a>
+            <a href="tel:${esc(appObj.phone)}" class="btn btn-outline" style="flex:1;">
+              <i data-lucide="phone-call" style="width:17px;height:17px;"></i>
+              <span>اتصال مباشر</span>
+            </a>
+          </div>
+
+          <form id="applicant-manage-form" style="border-top:1px solid var(--border);padding-top:16px;">
+            <div class="grid-2-eq" style="gap:12px;">
+              <div class="form-group">
+                <label class="form-label">حالة الطلب</label>
+                <select id="app-m-status" class="form-select">
+                  <option value="new" ${(appObj.status || "new") === "new" ? "selected" : ""}>طلب جديد</option>
+                  <option value="contacted" ${appObj.status === "contacted" ? "selected" : ""}>تم التواصل</option>
+                  <option value="accepted" ${appObj.status === "accepted" ? "selected" : ""}>مقبول</option>
+                  <option value="rejected" ${appObj.status === "rejected" ? "selected" : ""}>مرفوض</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">ملاحظة الإدارة (داخلية)</label>
+                <input type="text" id="app-m-note" class="form-input" value="${esc(appObj.adminNote || "")}" placeholder="مثال: تم الاتفاق على شيفت مسائي..." />
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:8px;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${canAddPromoter ? `
+                  <button type="button" class="btn btn-sm btn-soft-brand" id="app-convert-promoter">
+                    <i data-lucide="user-plus" style="width:15px;height:15px;"></i>
+                    <span>إنشاء حساب مروج</span>
+                  </button>
+                ` : ""}
+                <button type="button" class="btn btn-sm btn-outline" id="app-delete-btn" style="color:var(--rose);border-color:var(--rose-border);">
+                  <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
+                  <span>حذف الطلب</span>
+                </button>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-outline" data-close-modal>إغلاق</button>
+                <button type="submit" class="btn btn-primary" id="app-save-btn">حفظ التعديلات</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      `, true);
+
+      root.querySelector("#app-copy-phone")?.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(appObj.phone);
+          toast("تم نسخ الرقم", "success");
+        } catch (e) {}
+      });
+
+      root.querySelector("#app-convert-promoter")?.addEventListener("click", () => {
+        closeModal();
+        openUserModal("promoter", null, { fullName: appObj.fullName, phone: appObj.phone });
+      });
+
+      root.querySelector("#app-delete-btn")?.addEventListener("click", async () => {
+        if (!confirm(`هل أنت متأكد من حذف طلب "${appObj.fullName}" نهائياً؟`)) return;
+        try {
+          await deleteDoc(doc(db, COLS.APPLICANTS, appObj.id));
+          await logActivity("حذف طلب تقديم", `${appObj.fullName} (${appObj.phone})`);
+          toast("تم حذف الطلب بنجاح", "success");
+          closeModal();
+        } catch (err) {
+          toast("حدث خطأ أثناء الحذف", "error");
+        }
+      });
+
+      root.querySelector("#applicant-manage-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const newStatus = root.querySelector("#app-m-status").value;
+        const adminNote = root.querySelector("#app-m-note").value.trim();
+        const btn = root.querySelector("#app-save-btn");
+        btn.disabled = true;
+        try {
+          await updateDoc(doc(db, COLS.APPLICANTS, appObj.id), {
+            status: newStatus,
+            adminNote,
+            reviewedBy: state.user?.fullName || "",
+            updatedAt: serverTimestamp()
+          });
+          await logActivity("تحديث طلب تقديم", `${appObj.fullName} ← ${APPLICANT_STATUS_META[newStatus]?.label || newStatus}`);
+          toast("تم حفظ التعديلات بنجاح", "success");
+          closeModal();
+        } catch (err) {
+          toast("فشل حفظ التعديلات", "error");
+          btn.disabled = false;
+        }
+      });
+    }
+
     // ==================== TAB 5: SUB-ADMINS & PERMISSIONS (SUPER ADMIN ONLY) ====================
     function renderAdminsTab(container) {
       if (!isSuperAdmin()) return;
@@ -2594,7 +2988,7 @@
     }
 
     // 1. Add / Edit Promoter or Admin Modal
-    function openUserModal(role, existing = null) {
+    function openUserModal(role, existing = null, prefill = null) {
       const isEdit = Boolean(existing);
       const isAdminRole = role === "admin";
       const title = isAdminRole
@@ -2602,6 +2996,8 @@
         : (isEdit ? "تعديل بيانات المروج" : "إضافة مروج جديد");
 
       const perms = existing?.permissions || {};
+      const initName = existing?.fullName || prefill?.fullName || "";
+      const initPhone = existing?.phone || prefill?.phone || "";
 
       const root = showModal(`
         <div class="modal-header">
@@ -2613,7 +3009,7 @@
             <div class="grid-2-eq" style="gap:14px;">
               <div class="form-group">
                 <label class="form-label">الاسم الكامل</label>
-                <input type="text" class="form-input" id="um-fullname" value="${esc(existing?.fullName || "")}" placeholder="مثال: أحمد محمد" required />
+                <input type="text" class="form-input" id="um-fullname" value="${esc(initName)}" placeholder="مثال: أحمد محمد" required />
               </div>
               <div class="form-group">
                 <label class="form-label">اسم المستخدم (للدخول)</label>
@@ -2627,7 +3023,7 @@
               </div>
               <div class="form-group">
                 <label class="form-label">رقم الهاتف (اختياري)</label>
-                <input type="text" class="form-input" id="um-phone" value="${esc(existing?.phone || "")}" placeholder="010xxxxxxxx" />
+                <input type="text" class="form-input" id="um-phone" value="${esc(initPhone)}" placeholder="010xxxxxxxx" />
               </div>
             </div>
 

@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>شركة الفارس — بوابة التقديم للعمل</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg-app: #f4f6fa;
+      --bg-surface: #ffffff;
+      --bg-navy: #0b1324;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --brand: #1d4ed8;
+      --brand-hover: #1e40af;
+      --brand-soft: #eff6ff;
+      --brand-border: #bfdbfe;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --whatsapp: #16a34a;
+      --whatsapp-soft: #f0fdf4;
+      --whatsapp-border: #bbf7d0;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --radius-sm: 10px;
+      --radius: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 24px 54px rgba(15, 23, 42, 0.16);
+      --transition: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; color: inherit; }
+    a { text-decoration: none; color: inherit; }
+    .hidden { display: none !important; }
+
+    /* Layout */
+    .page-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      background: #fff;
+    }
+
+    /* Hero Side */
+    .hero-side {
+      background: radial-gradient(circle at 20% 18%, #1e3a8a 0%, #0b1324 68%);
+      color: #fff;
+      padding: 48px 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-side::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+    .hero-side::after {
+      content: '';
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.22), transparent 70%);
+      bottom: -140px;
+      left: -100px;
+      pointer-events: none;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.35rem;
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.38);
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-size: 1.15rem;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+    .brand-sub {
+      font-size: 0.8rem;
+      color: #93c5fd;
+      font-weight: 600;
+    }
+
+    .staff-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: var(--transition);
+    }
+    .staff-link:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .hero-body {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 36px 0;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6ee7b7;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .hero-body h1 {
+      font-size: 2.15rem;
+      font-weight: 900;
+      line-height: 1.32;
+      margin-bottom: 14px;
+    }
+    .hero-body p {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      margin-bottom: 28px;
+    }
+
+    .hero-features {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .hero-feat {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+    .hero-feat i { color: #60a5fa; flex-shrink: 0; }
+
+    .hero-footer {
+      position: relative;
+      z-index: 1;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Form Side */
+    .form-side {
+      background: var(--bg-app);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 24px;
+    }
+    .apply-card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 32px;
+    }
+    .card-header-mobile {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .apply-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .apply-sub {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .form-group { margin-bottom: 18px; }
+    .form-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 7px;
+    }
+    .req-star { color: var(--rose); margin-right: 3px; }
+    .input-wrap { position: relative; }
+    .input-icon {
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .form-input, .form-textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: #fff;
+      transition: var(--transition);
+      outline: none;
+    }
+    .form-input.has-icon { padding-right: 42px; }
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.1);
+    }
+    .form-textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    /* WhatsApp Requirement Box */
+    .wa-notice {
+      margin-top: 8px;
+      background: var(--whatsapp-soft);
+      border: 1.5px solid var(--whatsapp-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: #166534;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .wa-notice i { color: var(--whatsapp); flex-shrink: 0; margin-top: 2px; }
+
+    .wa-check-label {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      transition: var(--transition);
+    }
+    .wa-check-label:hover { border-color: var(--whatsapp); background: var(--whatsapp-soft); }
+    .wa-check-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--whatsapp);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* Availability Box */
+    .time-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .time-preview {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      border-radius: 9px;
+      color: var(--brand);
+      font-size: 0.83rem;
+      font-weight: 800;
+    }
+
+    /* Alerts & Buttons */
+    .form-error {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 1px solid var(--rose-border);
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 0.98rem;
+      transition: var(--transition);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.28);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 100%);
+      transform: translateY(-1px);
+    }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-outline {
+      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+    .btn-outline:hover { background: #f8fafc; border-color: var(--brand); color: var(--brand); }
+    .btn-block { width: 100%; }
+
+    .spinner-sm {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Success State */
+    .success-box {
+      text-align: center;
+      padding: 12px 4px;
+    }
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--emerald-soft);
+      border: 2px solid var(--emerald-border);
+      color: var(--emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+    }
+    .success-box h2 {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    .success-box p {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+    .summary-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: right;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .summary-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .summary-key { color: var(--text-muted); font-weight: 700; }
+    .summary-val { color: var(--text-primary); font-weight: 800; }
+
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+    }
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      animation: toastIn 0.2s ease-out;
+    }
+    .toast.success { background: #064e3b; }
+    .toast.error { background: #881337; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .page-shell { grid-template-columns: 1fr; }
+      .hero-side { display: none; }
+      .card-header-mobile { display: flex; }
+      .form-side { padding: 20px 14px; align-items: flex-start; }
+      .apply-card { padding: 22px 18px; }
+    }
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-container"></div>
+
+  <div class="page-shell">
+    <!-- Left / Right Hero Side -->
+    <aside class="hero-side">
+      <div class="brand-row">
+        <div class="brand-left">
+          <div class="brand-mark">F</div>
+          <div>
+            <div class="brand-name" id="hero-company-name">شركة الفارس</div>
+            <div class="brand-sub">منصة التوظيف والانضمام للفريق</div>
+          </div>
+        </div>
+        <a href="index.html" class="staff-link" title="دخول الإدارة والمروجين">
+          <i data-lucide="log-in" style="width:15px;height:15px;"></i>
+          <span>بوابة الفريق</span>
+        </a>
+      </div>
+
+      <div class="hero-body">
+        <div class="hero-badge">
+          <i data-lucide="sparkles" style="width:15px;height:15px;"></i>
+          <span>التقديم مفتوح الآن للانضمام إلى فريق المروجين</span>
+        </div>
+        <h1>انضم إلى فريق عمل شركة الفارس وابدأ شغلك بمرونة</h1>
+        <p>سجّل بياناتك في أقل من دقيقة، وحدد المواعيد المناسبة ليك يومياً، وهيتواصل معاك فريق الإدارة مباشرة على الواتساب لتفعيل حسابك والبدء فوراً.</p>
+        <div class="hero-features">
+          <div class="hero-feat">
+            <i data-lucide="clock" style="width:18px;height:18px;"></i>
+            <span>مواعيد عمل مرنة حسب وقتك</span>
+          </div>
+          <div class="hero-feat">
+            <i data-lucide="message-circle" style="width:18px;height:18px;"></i>
+            <span>تواصل سريع ومباشر عبر واتساب</span>
+          </div>
+          <div class="hero-feat">
+            <i data-lucide="smartphone" style="width:18px;height:18px;"></i>
+            <span>شغل من الموبايل بكل سهولة</span>
+          </div>
+          <div class="hero-feat">
+            <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+            <span>بياناتك محفوظة بسرية تامة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-footer">
+        <span id="hero-footer-copy">© 2026 شركة الفارس — جميع الحقوق محفوظة</span>
+        <span>مرتبط مباشرة بلوحة إدارة الفارس</span>
+      </div>
+    </aside>
+
+    <!-- Form Side -->
+    <main class="form-side">
+      <div class="apply-card">
+        <div class="card-header-mobile">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="brand-mark" style="width:40px;height:40px;font-size:1.15rem;">F</div>
+            <div>
+              <div style="font-weight:900;font-size:1.02rem;" id="mobile-company-name">شركة الفارس</div>
+              <div style="font-size:0.76rem;color:var(--text-muted);font-weight:700;">بوابة التقديم للعمل</div>
+            </div>
+          </div>
+          <a href="index.html" style="font-size:0.78rem;font-weight:800;color:var(--brand);display:inline-flex;align-items:center;gap:5px;padding:6px 10px;background:var(--brand-soft);border-radius:8px;">
+            <i data-lucide="log-in" style="width:14px;height:14px;"></i>
+            <span>دخول الفريق</span>
+          </a>
+        </div>
+
+        <!-- Application Form View -->
+        <div id="apply-form-view">
+          <h2 class="apply-title">تقديم طلب عمل</h2>
+          <p class="apply-sub">املا بياناتك بشكل صحيح علشان الإدارة تقدر تتواصل معاك في أسرع وقت.</p>
+
+          <form id="applicant-form" novalidate>
+            <!-- Full Name -->
+            <div class="form-group">
+              <label class="form-label" for="app-name">
+                <span>الاسم بالكامل <span class="req-star">*</span></span>
+              </label>
+              <div class="input-wrap">
+                <i data-lucide="user" class="input-icon" style="width:18px;height:18px;"></i>
+                <input id="app-name" type="text" class="form-input has-icon" placeholder="اكتب اسمك الثلاثي أو بالكامل" required autocomplete="name" />
+              </div>
+            </div>
+
+            <!-- Phone + Age -->
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="app-phone">
+                  <span>رقم الموبايل (واتساب) <span class="req-star">*</span></span>
+                </label>
+                <div class="input-wrap">
+                  <i data-lucide="phone" class="input-icon" style="width:18px;height:18px;"></i>
+                  <input id="app-phone" type="tel" dir="ltr" style="text-align:right;" class="form-input has-icon" placeholder="010xxxxxxxx" required autocomplete="tel" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="app-age">
+                  <span>السن <span class="req-star">*</span></span>
+                </label>
+                <div class="input-wrap">
+                  <i data-lucide="calendar" class="input-icon" style="width:18px;height:18px;"></i>
+                  <input id="app-age" type="number" min="15" max="70" class="form-input has-icon" placeholder="مثال: 22" required />
+                </div>
+              </div>
+            </div>
+
+            <!-- WhatsApp Mandatory Notice & Confirmation -->
+            <div class="form-group" style="margin-top:-6px;">
+              <div class="wa-notice">
+                <i data-lucide="message-circle" style="width:19px;height:19px;"></i>
+                <div>
+                  تنبيه مهم: <strong>لازم رقم الموبايل اللي هتكتبه يكون عليه واتساب شغّال</strong> لأن الإدارة هتتواصل معاك عليه مباشرة.
+                </div>
+              </div>
+              <label class="wa-check-label" for="app-has-whatsapp">
+                <input type="checkbox" id="app-has-whatsapp" required />
+                <span>أؤكد أن رقم الموبايل المكتوب عليه تطبيق واتساب فعّال حالياً</span>
+              </label>
+            </div>
+
+            <!-- Daily Availability -->
+            <div class="form-group">
+              <label class="form-label">
+                <span>الوقت المتاح فيه كل يوم (من كام لكام) <span class="req-star">*</span></span>
+              </label>
+              <div class="time-box">
+                <div class="grid-2">
+                  <div>
+                    <label for="app-time-from" style="display:block;font-size:0.8rem;font-weight:800;color:var(--text-secondary);margin-bottom:5px;">متاح من الساعة</label>
+                    <input id="app-time-from" type="time" class="form-input" value="14:00" required />
+                  </div>
+                  <div>
+                    <label for="app-time-to" style="display:block;font-size:0.8rem;font-weight:800;color:var(--text-secondary);margin-bottom:5px;">إلى الساعة</label>
+                    <input id="app-time-to" type="time" class="form-input" value="20:00" required />
+                  </div>
+                </div>
+                <div class="time-preview" id="time-preview">
+                  <span><i data-lucide="clock" style="width:14px;height:14px;vertical-align:-2px;margin-left:5px;"></i><span id="time-preview-text">من 02:00 م إلى 08:00 م</span></span>
+                  <span id="time-duration-text">6 ساعات يومياً</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional Note -->
+            <div class="form-group">
+              <label class="form-label" for="app-note">
+                <span>ملاحظات أو خبرة سابقة <span style="font-size:0.76rem;color:var(--text-muted);font-weight:600;">(اختياري)</span></span>
+              </label>
+              <textarea id="app-note" class="form-textarea" placeholder="لو عندك خبرة سابقة في التسويق أو أي تفاصيل حابب تضيفها..."></textarea>
+            </div>
+
+            <div id="form-error" class="form-error hidden">
+              <i data-lucide="alert-circle" style="width:18px;height:18px;flex-shrink:0;"></i>
+              <span id="form-error-text"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="submit-btn">
+              <span>إرسال طلب التقديم</span>
+              <i data-lucide="send" style="width:18px;height:18px;"></i>
+            </button>
+          </form>
+        </div>
+
+        <!-- Success View -->
+        <div id="apply-success-view" class="success-box hidden">
+          <div class="success-icon">
+            <i data-lucide="check-circle-2" style="width:38px;height:38px;"></i>
+          </div>
+          <h2>تم استلام طلبك بنجاح!</h2>
+          <p>بياناتك وصلت لإدارة <strong id="success-company-name">شركة الفارس</strong>، وهنتواصل معاك قريباً على رقم الواتساب اللي سجلته.</p>
+
+          <div class="summary-card" id="success-summary"></div>
+
+          <button type="button" class="btn btn-outline btn-block" id="new-application-btn">
+            <i data-lucide="plus-circle" style="width:17px;height:17px;"></i>
+            <span>تقديم طلب جديد</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getFirestore, collection, doc, getDoc, addDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    // ==================== SAME FIREBASE CONFIG AS index.html ====================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBFcqNNf9R-I7vvzt6BXgeL0sm5GWsO4jo",
+      authDomain: "viod-1795a.firebaseapp.com",
+      projectId: "viod-1795a",
+      storageBucket: "viod-1795a.firebasestorage.app",
+      messagingSenderId: "1005363712120",
+      appId: "1:1005363712120:web:279a78eb9ab3b21a1f9d8d",
+      measurementId: "G-M1DDRFH75N"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const COLS = {
+      APPLICANTS: "crm_applicants",
+      SETTINGS: "crm_settings"
+    };
+
+    // ==================== HELPERS ====================
+    function esc(str) {
+      if (str === null || str === undefined) return "";
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function cleanPhone(raw) {
+      if (!raw) return "";
+      let s = String(raw).trim();
+      s = s.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+      s = s.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+      const hasPlus = s.startsWith("+");
+      const digits = s.replace(/\D/g, "");
+      if (digits.length < 10 || digits.length > 15) return "";
+      return hasPlus ? "+" + digits : digits;
+    }
+
+    function formatTime12h(hhmm) {
+      if (!hhmm || !hhmm.includes(":")) return "—";
+      const [hRaw, mRaw] = hhmm.split(":").map(Number);
+      const suffix = hRaw >= 12 ? "م" : "ص";
+      const h12 = hRaw % 12 === 0 ? 12 : hRaw % 12;
+      return `${String(h12).padStart(2, "0")}:${String(mRaw).padStart(2, "0")} ${suffix}`;
+    }
+
+    function calcDurationText(fromHHMM, toHHMM) {
+      if (!fromHHMM || !toHHMM || !fromHHMM.includes(":") || !toHHMM.includes(":")) return "";
+      const [fh, fm] = fromHHMM.split(":").map(Number);
+      const [th, tm] = toHHMM.split(":").map(Number);
+      let diffMins = (th * 60 + tm) - (fh * 60 + fm);
+      if (diffMins <= 0) diffMins += 24 * 60;
+      const hrs = Math.floor(diffMins / 60);
+      const mins = diffMins % 60;
+      if (mins === 0) return `${hrs} ${hrs === 1 ? "ساعة" : hrs === 2 ? "ساعتين" : hrs <= 10 ? "ساعات" : "ساعة"} يومياً`;
+      return `${hrs} ساعة و ${mins} دقيقة يومياً`;
+    }
+
+    function toast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      const iconName = type === "success" ? "check-circle-2" : type === "error" ? "alert-circle" : "info";
+      el.innerHTML = `<i data-lucide="${iconName}" style="width:18px;height:18px;flex-shrink:0;"></i><span>${esc(message)}</span>`;
+      container.appendChild(el);
+      lucide.createIcons({ nodes: [el] });
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.2s ease";
+        setTimeout(() => el.remove(), 220);
+      }, 3400);
+    }
+
+    function showError(msg) {
+      const box = document.getElementById("form-error");
+      const text = document.getElementById("form-error-text");
+      if (!msg) {
+        box.classList.add("hidden");
+        return;
+      }
+      text.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    // ==================== LOAD COMPANY NAME FROM SETTINGS ====================
+    async function loadBranding() {
+      try {
+        const snap = await getDoc(doc(db, COLS.SETTINGS, "main"));
+        if (snap.exists() && snap.data().companyName) {
+          const name = snap.data().companyName;
+          document.getElementById("hero-company-name").textContent = name;
+          document.getElementById("mobile-company-name").textContent = name;
+          document.getElementById("success-company-name").textContent = name;
+          document.getElementById("hero-footer-copy").textContent = `© 2026 ${name} — جميع الحقوق محفوظة`;
+          document.title = `${name} — بوابة التقديم للعمل`;
+        }
+      } catch (e) {
+        // Keep default company name
+      }
+    }
+
+    // ==================== LIVE TIME PREVIEW ====================
+    const fromInput = document.getElementById("app-time-from");
+    const toInput = document.getElementById("app-time-to");
+
+    function updateTimePreview() {
+      const f = fromInput.value;
+      const t = toInput.value;
+      document.getElementById("time-preview-text").textContent = `من ${formatTime12h(f)} إلى ${formatTime12h(t)}`;
+      document.getElementById("time-duration-text").textContent = calcDurationText(f, t);
+    }
+    fromInput.addEventListener("input", updateTimePreview);
+    toInput.addEventListener("input", updateTimePreview);
+    updateTimePreview();
+
+    // ==================== SUBMIT APPLICATION ====================
+    const form = document.getElementById("applicant-form");
+    const submitBtn = document.getElementById("submit-btn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showError("");
+
+      const fullName = document.getElementById("app-name").value.trim();
+      const rawPhone = document.getElementById("app-phone").value.trim();
+      const phone = cleanPhone(rawPhone);
+      const ageVal = Number(document.getElementById("app-age").value);
+      const hasWhatsapp = document.getElementById("app-has-whatsapp").checked;
+      const availableFrom = fromInput.value;
+      const availableTo = toInput.value;
+      const note = document.getElementById("app-note").value.trim();
+
+      if (fullName.length < 3) {
+        showError("يرجى كتابة الاسم بالكامل (3 أحرف على الأقل).");
+        document.getElementById("app-name").focus();
+        return;
+      }
+      if (!phone) {
+        showError("يرجى إدخال رقم موبايل صحيح (10 إلى 15 رقم).");
+        document.getElementById("app-phone").focus();
+        return;
+      }
+      if (!hasWhatsapp) {
+        showError("يرجى التأكيد أن رقم الموبايل المكتوب عليه واتساب شغّال.");
+        document.getElementById("app-has-whatsapp").focus();
+        return;
+      }
+      if (!ageVal || isNaN(ageVal) || ageVal < 15 || ageVal > 70) {
+        showError("يرجى إدخال سن صحيح (بين 15 و 70 سنة).");
+        document.getElementById("app-age").focus();
+        return;
+      }
+      if (!availableFrom || !availableTo) {
+        showError("يرجى تحديد الوقت المتاح فيه يومياً (من الساعة وإلى الساعة).");
+        return;
+      }
+      if (availableFrom === availableTo) {
+        showError("لا يمكن أن يكون وقت البداية والنهاية متطابقين.");
+        return;
+      }
+
+      const originalHtml = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span class="spinner-sm"></span><span>جاري إرسال الطلب...</span>`;
+
+      try {
+        const availabilityText = `من ${formatTime12h(availableFrom)} إلى ${formatTime12h(availableTo)}`;
+        const durationText = calcDurationText(availableFrom, availableTo);
+
+        await addDoc(collection(db, COLS.APPLICANTS), {
+          fullName,
+          phone,
+          hasWhatsapp: true,
+          age: ageVal,
+          availableFrom,
+          availableTo,
+          availabilityText,
+          durationText,
+          note,
+          status: "new",
+          adminNote: "",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+
+        document.getElementById("success-summary").innerHTML = `
+          <div class="summary-row"><span class="summary-key">الاسم</span><span class="summary-val">${esc(fullName)}</span></div>
+          <div class="summary-row"><span class="summary-key">رقم الواتساب</span><span class="summary-val" dir="ltr">${esc(phone)}</span></div>
+          <div class="summary-row"><span class="summary-key">السن</span><span class="summary-val">${ageVal} سنة</span></div>
+          <div class="summary-row"><span class="summary-key">الوقت المتاح يومياً</span><span class="summary-val">${esc(availabilityText)} (${esc(durationText)})</span></div>
+          ${note ? `<div class="summary-row"><span class="summary-key">ملاحظاتك</span><span class="summary-val">${esc(note)}</span></div>` : ""}
+        `;
+
+        document.getElementById("apply-form-view").classList.add("hidden");
+        document.getElementById("apply-success-view").classList.remove("hidden");
+        toast("تم إرسال طلبك بنجاح!", "success");
+        lucide.createIcons();
+      } catch (err) {
+        console.error(err);
+        showError("حدث خطأ أثناء إرسال الطلب، يرجى المحاولة مرة أخرى.");
+        toast("فشل إرسال الطلب، تأكد من الاتصال بالإنترنت", "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHtml;
+        lucide.createIcons({ nodes: [submitBtn] });
+      }
+    });
+
+    document.getElementById("new-application-btn").addEventListener("click", () => {
+      form.reset();
+      fromInput.value = "14:00";
+      toInput.value = "20:00";
+      updateTimePreview();
+      showError("");
+      document.getElementById("apply-success-view").classList.add("hidden");
+      document.getElementById("apply-form-view").classList.remove("hidden");
+      lucide.createIcons();
+    });
+
+    // Init
+    lucide.createIcons();
+    loadBranding();
+  </script>
+</body>
+</html>
